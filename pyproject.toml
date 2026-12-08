@@ -1,0 +1,18 @@
+[project]
+name = "stackoverflow-tagger"
+version = "0.1.0"
+description = "Multi-label tag classifier for Stack Overflow question titles"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "iterative-stratification>=0.1.9",
+    "matplotlib>=3.9",
+    "joblib>=1.4",
+    "jupyter>=1.1",
+    "nbconvert>=7.16",
+]
+
+[tool.uv]
+package = false
+constraint-dependencies = ["fonttools<4.69"]
