@@ -1,0 +1,66 @@
+# Stack Overflow tagger — POC to prod
+
+Multi-label tag prediction from a Stack Overflow question title.
+
+| file | role |
+|---|---|
+| `tag_classifier.ipynb` | baseline TF-IDF + Logistic Regression → `model.joblib` |
+| `bert_tagger.ipynb` | BERT fine-tuning on Colab (GPU) → `bert_tagger_model/` |
+| `api/` | FastAPI service that serves either model |
+| `tests/` | API tests (run on `model.joblib`, no GPU needed) |
+
+## 1. Train BERT with checkpoints (Colab)
+
+`bert_tagger.ipynb` mounts Google Drive and writes a **checkpoint at every epoch** to
+`MyDrive/poc-to-prod/bert_tagger_checkpoints/` (max 2 kept, the best one is never deleted).
+If the Colab session drops, re-run the notebook from the top: training **resumes from the last
+checkpoint** (weights, optimizer, scheduler, epoch, early-stopping state).
+
+At the end the best model is **exported** (inference only, ~440 MB) to
+`MyDrive/poc-to-prod/bert_tagger_model/` and `MyDrive/poc-to-prod/bert_tagger_model.zip`.
+
+## 2. Hand over the model
+
+Download `bert_tagger_model.zip` from Drive and unzip it at the repo root:
+
+```
+bert_tagger_model/
+├── config.json          # architecture + tag names
+├── model.safetensors    # weights
+├── tokenizer files
+└── threshold.json       # threshold, tags, max_length, metrics, provenance
+```
+
+The model is not committed to git (too large) — Drive/zip is the transfer channel.
+
+## 3. Run the API
+
+```bash
+uv sync --extra bert                      # torch + transformers needed for BERT
+uv run uvicorn api.main:app --reload      # serves ./bert_tagger_model by default
+```
+
+To serve the lightweight baseline instead (no torch needed): `MODEL_PATH=model.joblib uv run uvicorn api.main:app`
+(PowerShell: `$env:MODEL_PATH="model.joblib"; uv run uvicorn api.main:app`).
+
+Interactive docs: http://127.0.0.1:8000/docs
+
+| method | route | body | response |
+|---|---|---|---|
+| GET | `/health` | – | model type, number of tags, threshold |
+| POST | `/predict` | `{"title": "..."}` | `{"title": "...", "tags": {"python": 0.93, "json": 0.71}}` |
+| POST | `/predict/batch` | `{"titles": ["...", "..."]}` (max 256, `MAX_BATCH_SIZE`) | `{"predictions": [ {title, tags}, ... ]}` |
+
+```bash
+curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
+     -d '{"title": "How do I parse JSON in Python?"}'
+
+curl -X POST localhost:8000/predict/batch -H "Content-Type: application/json" \
+     -d '{"titles": ["How do I parse JSON in Python?", "jQuery click event not firing"]}'
+```
+
+## 4. Tests
+
+```bash
+uv run pytest
+```
