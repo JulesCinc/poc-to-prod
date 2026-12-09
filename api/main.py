@@ -8,6 +8,7 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from api.predictor import Predictor, load_predictor
@@ -55,6 +56,12 @@ class BatchPredictRequest(BaseModel):
 
 class BatchPredictResponse(BaseModel):
     predictions: list[PredictResponse]
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    "The root has no content of its own: send visitors to the interactive docs."
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")

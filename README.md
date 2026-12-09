@@ -44,7 +44,7 @@ uv run uvicorn api.main:app --reload      # serves ./bert_tagger_model by defaul
 To serve the lightweight baseline instead (no torch needed): `MODEL_PATH=model.joblib uv run uvicorn api.main:app`
 (PowerShell: `$env:MODEL_PATH="model.joblib"; uv run uvicorn api.main:app`).
 
-Interactive docs: http://127.0.0.1:8000/docs
+Interactive docs: http://127.0.0.1:8000/docs (the root http://127.0.0.1:8000 redirects there)
 
 | method | route | body | response |
 |---|---|---|---|
