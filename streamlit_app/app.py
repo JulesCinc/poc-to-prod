@@ -28,13 +28,13 @@ def threshold_widget(model_threshold: float) -> None:
     st.html(f"<style>:root {{ --hp-slider: {hp_color(value)}; }}</style>")
     with st.container(key="hp_box"):
         st.slider("Threshold", 0.0, 1.0, step=0.01, key="threshold", format="%.2f")
+        st.markdown('<div class="hp-ends"><span>◀ more tags</span><span>fewer tags ▶</span></div>', unsafe_allow_html=True)
         st.button(
             f"Reset ({model_threshold:.2f})",
             key="hp_reset",
             disabled=value == model_threshold,
             on_click=lambda: st.session_state.update(threshold=model_threshold),
         )
-        st.caption("Higher = fewer, surer tags.")
 
 with st.sidebar:
     st.caption(f"API: `{client.API_URL}`")
