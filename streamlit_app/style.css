@@ -1,14 +1,16 @@
-/* Retro 8-bit handheld look. Palette: darkest -> lightest */
+/* Retro 8-bit handheld look: off-white LCD, dark ink, RPG-style menu boxes */
 @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
 
 :root {
-  --gb-0: #0f380f;
-  --gb-1: #306230;
-  --gb-2: #8bac0f;
-  --gb-3: #9bbc0f;
+  --ink: #202020;     /* text, outer borders */
+  --mid: #585850;     /* inner borders, muted text */
+  --paper: #f8f8f0;   /* menu / dialogue boxes */
+  --lcd: #dcdccc;     /* screen background */
+  --lcd-dark: #c8c8b4;
+  --hp: #38b838;      /* health-bar green */
 }
 
-html, body, [class*="st-"], h1, h2, h3, h4, p, label, input, textarea, button, li, span {
+html, body, [class*="st-"], h1, h2, h3, h4, p, label, input, textarea, button, li, span, a {
   font-family: "Press Start 2P", monospace !important;
 }
 
@@ -19,96 +21,118 @@ html, body, [class*="st-"], h1, h2, h3, h4, p, label, input, textarea, button, l
 
 h1 { font-size: 1.3rem !important; line-height: 1.6 !important; }
 h2, h3 { font-size: 0.95rem !important; line-height: 1.6 !important; }
-p, label, li, input, textarea, button { font-size: 0.7rem !important; line-height: 1.8 !important; }
+p, label, li, input, textarea, button, a { font-size: 0.7rem !important; line-height: 1.8 !important; }
 
-/* subtle LCD scanlines over the whole screen */
+/* LCD screen: off-white with scanlines */
 [data-testid="stAppViewContainer"] {
-  background-color: var(--gb-3);
-  background-image: repeating-linear-gradient(0deg, rgba(15, 56, 15, 0.05) 0 2px, transparent 2px 4px);
+  background-color: var(--lcd);
+  background-image: repeating-linear-gradient(0deg, rgba(32, 32, 32, 0.06) 0 2px, transparent 2px 4px);
 }
-
 [data-testid="stHeader"] { background: transparent; }
 
-/* "dialogue box": thick double border */
+/* ---------- RPG menu box: rounded, outer dark border + inner grey border ---------- */
+[data-testid="stSidebarNav"],
+[data-testid="stRadioGroup"],
 [data-testid="stForm"],
 [data-testid="stAlert"],
 [data-testid="stFileUploaderDropzone"],
 [data-testid="stDataFrame"] {
-  background: var(--gb-3) !important;
-  border: 6px double var(--gb-0) !important;
-  border-radius: 0 !important;
-  box-shadow: 4px 4px 0 var(--gb-1);
+  background: var(--paper) !important;
+  border: 4px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 6px var(--mid);
+  padding: 14px 16px !important;
 }
+[data-testid="stDataFrame"] { padding: 8px !important; }
+[data-testid="stAlert"] > div { background: transparent !important; color: var(--ink) !important; }
 
-[data-testid="stAlert"] > div { background: transparent !important; color: var(--gb-0) !important; }
-
-/* sidebar = console side panel */
+/* ---------- sidebar ---------- */
 [data-testid="stSidebar"] {
-  background: var(--gb-2) !important;
-  border-right: 6px solid var(--gb-0);
+  background: var(--lcd-dark) !important;
+  border-right: 4px solid var(--ink);
 }
+[data-testid="stSidebarNav"] { margin: 0 12px; }
 
-/* pixel buttons with hard drop shadow */
+/* menu entries: ▶ cursor on the selected one (and on hover) */
+[data-testid="stSidebarNavLink"] {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+[data-testid="stSidebarNavLink"] p { color: var(--ink) !important; font-weight: normal !important; }
+[data-testid="stSidebarNavLink"] p::before { content: "▶ "; visibility: hidden; }
+[data-testid="stSidebarNavLink"][aria-current] p::before,
+[data-testid="stSidebarNavLink"]:hover p::before { visibility: visible; }
+[data-testid="stSidebarNavLink"]:hover:not([aria-current]) p::before { animation: blink 1s steps(1) infinite; }
+
+/* ---------- radio options as a menu ---------- */
+[data-testid="stRadioGroup"] { display: inline-flex !important; gap: 0 24px; width: auto !important; }
+[data-testid="stRadioOption"] > div > div:not([data-testid]) { display: none !important; } /* hide the circle */
+[data-testid="stRadioOption"] p::before { content: "▶ "; visibility: hidden; }
+[data-testid="stRadioOption"]:has(input:checked) p::before { visibility: visible; }
+[data-testid="stRadioOption"]:hover:not(:has(input:checked)) p::before { visibility: visible; animation: blink 1s steps(1) infinite; }
+
+/* ---------- buttons: small menu boxes, ▶ appears on hover ---------- */
 .stButton > button,
 [data-testid="stFormSubmitButton"] > button,
-[data-testid="stDownloadButton"] > button {
-  background: var(--gb-1) !important;
-  color: var(--gb-3) !important;
-  border: 4px solid var(--gb-0) !important;
-  border-radius: 0 !important;
-  box-shadow: 4px 4px 0 var(--gb-0);
+[data-testid="stDownloadButton"] > button,
+[data-testid="stBaseButton-secondary"] {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border: 4px solid var(--ink) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--mid);
   transition: none;
 }
-.stButton > button:hover,
-[data-testid="stFormSubmitButton"] > button:hover,
-[data-testid="stDownloadButton"] > button:hover {
-  background: var(--gb-0) !important;
-}
+.stButton > button p::before,
+[data-testid="stFormSubmitButton"] > button p::before,
+[data-testid="stDownloadButton"] > button p::before { content: "▶ "; visibility: hidden; }
+.stButton > button:hover p::before,
+[data-testid="stFormSubmitButton"] > button:hover p::before,
+[data-testid="stDownloadButton"] > button:hover p::before { visibility: visible; }
 .stButton > button:active,
 [data-testid="stFormSubmitButton"] > button:active,
-[data-testid="stDownloadButton"] > button:active {
-  transform: translate(4px, 4px);
-  box-shadow: none;
-}
-.stButton > button::before,
-[data-testid="stFormSubmitButton"] > button::before { content: "▶ "; }
+[data-testid="stDownloadButton"] > button:active { transform: translateY(2px); }
+button:disabled { opacity: 0.5; }
 
-/* text inputs */
+/* ---------- text inputs ---------- */
 input, textarea, [data-baseweb="select"] > div {
-  background: var(--gb-3) !important;
-  color: var(--gb-0) !important;
-  border-radius: 0 !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
 }
 [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
-  border: 4px solid var(--gb-0) !important;
-  border-radius: 0 !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 6px !important;
+  overflow: hidden;
 }
+input::placeholder, textarea::placeholder { color: var(--mid) !important; opacity: 0.6 !important; }
 
-/* progress bars look like an RPG health bar */
+/* ---------- progress bars look like an RPG health bar ---------- */
 [data-testid="stProgress"] [role="progressbar"] > div {
   height: 14px !important;
-  background: var(--gb-2) !important;
-  border: 3px solid var(--gb-0);
-  border-radius: 0 !important;
+  background: var(--paper) !important;
+  border: 3px solid var(--ink);
+  border-radius: 8px !important;
 }
 [data-testid="stProgress"] [role="progressbar"] > div > div > div,
 [data-testid="stProgress"] [role="progressbar"] > div > div {
-  background: var(--gb-1) !important;
-  border-radius: 0 !important;
+  background: var(--hp) !important;
+  border-radius: 4px !important;
 }
-
-/* blinking cursor after titles */
-h1::after { content: " ▮"; animation: gb-blink 1s steps(1) infinite; }
-@keyframes gb-blink { 50% { opacity: 0; } }
 
 /* inline code (e.g. API address in the sidebar) */
 code {
   font-family: "Press Start 2P", monospace !important;
   font-size: 0.6rem !important;
-  background: var(--gb-0) !important;
-  color: var(--gb-3) !important;
+  background: var(--ink) !important;
+  color: var(--paper) !important;
   border-radius: 0 !important;
   padding: 2px 4px !important;
 }
 
-input::placeholder, textarea::placeholder { color: var(--gb-1) !important; opacity: 0.6 !important; }
+/* blinking cursor after titles */
+h1::after { content: " ▮"; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* the nav separator line would sit inside the menu box */
+[data-testid="stSidebarNavSeparator"] { display: none; }
+[data-testid="stSidebarNavItems"] { padding: 0 !important; margin: 0 !important; }

@@ -25,8 +25,8 @@ with st.sidebar:
 
 pg = st.navigation(
     [
-        st.Page("pages/single.py", title="Single title", icon="🔎", default=True),
-        st.Page("pages/batch.py", title="Batch", icon="📋"),
+        st.Page("views/single.py", title="Single title", default=True),
+        st.Page("views/batch.py", title="Batch"),
     ]
 )
 pg.run()

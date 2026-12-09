@@ -1,9 +1,9 @@
-# Retro handheld theme: 4-shade green palette (see streamlit_app/style.css for the pixel look)
+# Retro handheld theme: off-white LCD + dark ink (see streamlit_app/style.css for the pixel look)
 [theme]
 base = "light"
-primaryColor = "#306230"
-backgroundColor = "#9bbc0f"
-secondaryBackgroundColor = "#8bac0f"
-textColor = "#0f380f"
-borderColor = "#0f380f"
+primaryColor = "#383830"
+backgroundColor = "#dcdccc"
+secondaryBackgroundColor = "#f8f8f0"
+textColor = "#202020"
+borderColor = "#202020"
 baseRadius = "none"
