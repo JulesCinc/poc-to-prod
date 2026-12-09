@@ -21,19 +21,21 @@ def health(base_url: str = API_URL, http=requests) -> dict:
     return r.json()
 
 
-def predict(title: str, base_url: str = API_URL, http=requests) -> dict[str, float]:
-    "Tags of one title: {tag: probability}, most confident first."
-    r = http.post(f"{base_url}/predict", json={"title": title}, timeout=TIMEOUT)
+def predict(title: str, threshold: float | None = None, base_url: str = API_URL, http=requests) -> dict[str, float]:
+    "Tags of one title: {tag: probability}, most confident first. threshold=None -> model default."
+    r = http.post(f"{base_url}/predict", json={"title": title, "threshold": threshold}, timeout=TIMEOUT)
     r.raise_for_status()
     return r.json()["tags"]
 
 
-def predict_batch(titles: list[str], base_url: str = API_URL, http=requests) -> list[dict[str, float]]:
+def predict_batch(
+    titles: list[str], threshold: float | None = None, base_url: str = API_URL, http=requests
+) -> list[dict[str, float]]:
     "Tags of many titles, in order. Sent in chunks so any number of titles is accepted."
     out: list[dict[str, float]] = []
     for start in range(0, len(titles), API_MAX_BATCH):
         chunk = titles[start : start + API_MAX_BATCH]
-        r = http.post(f"{base_url}/predict/batch", json={"titles": chunk}, timeout=TIMEOUT)
+        r = http.post(f"{base_url}/predict/batch", json={"titles": chunk, "threshold": threshold}, timeout=TIMEOUT)
         r.raise_for_status()
         out.extend(p["tags"] for p in r.json()["predictions"])
     return out

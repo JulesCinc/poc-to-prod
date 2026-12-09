@@ -49,8 +49,8 @@ Interactive docs: http://127.0.0.1:8000/docs
 | method | route | body | response |
 |---|---|---|---|
 | GET | `/health` | – | model type, number of tags, threshold |
-| POST | `/predict` | `{"title": "..."}` | `{"title": "...", "tags": {"python": 0.93, "json": 0.71}}` |
-| POST | `/predict/batch` | `{"titles": ["...", "..."]}` (max 256, `MAX_BATCH_SIZE`) | `{"predictions": [ {title, tags}, ... ]}` |
+| POST | `/predict` | `{"title": "...", "threshold": 0.3}` (threshold optional) | `{"title": "...", "tags": {"python": 0.93, "json": 0.71}}` |
+| POST | `/predict/batch` | `{"titles": ["...", "..."], "threshold": 0.3}` (max 256, `MAX_BATCH_SIZE`; threshold optional) | `{"predictions": [ {title, tags}, ... ]}` |
 
 ```bash
 curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
@@ -71,7 +71,8 @@ uv run streamlit run streamlit_app/app.py   # opens http://localhost:8501
 
 - **Single title**: type a question title, see predicted tags with their probabilities.
 - **Batch**: paste titles (one per line) or upload a CSV and pick the title column; results table + CSV download.
-- The sidebar shows the API status and the served model (type, number of tags, threshold).
+- The sidebar shows the API status and the served model, plus a **threshold slider** (health-bar style)
+  that overrides the model's tuned threshold for both pages; "Reset" goes back to the tuned value.
 
 The API address defaults to `http://127.0.0.1:8000`; override with `API_URL`
 (PowerShell: `$env:API_URL="http://host:port"`).

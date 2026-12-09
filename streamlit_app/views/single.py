@@ -15,7 +15,7 @@ if submitted:
         st.stop()
     try:
         with st.spinner("Predicting..."):
-            tags = client.predict(title.strip())
+            tags = client.predict(title.strip(), st.session_state.get("threshold"))
     except requests.RequestException as e:
         st.error(f"Prediction failed: {e}")
         st.stop()

@@ -33,12 +33,15 @@ class Predictor:
     def _predict_proba(self, titles: list[str]) -> np.ndarray:
         raise NotImplementedError
 
-    def predict(self, titles: list[str]) -> list[dict[str, float]]:
-        "Return one {tag: probability} dict per title, most confident tag first."
+    def predict(self, titles: list[str], threshold: float | None = None) -> list[dict[str, float]]:
+        """Return one {tag: probability} dict per title, most confident tag first.
+
+        `threshold` overrides the model's tuned threshold (None = use the tuned one).
+        """
         if not titles:
             return []
         probs = self._predict_proba(titles)
-        preds = probs_to_tags(probs, self.threshold)
+        preds = probs_to_tags(probs, self.threshold if threshold is None else threshold)
         return [
             dict(sorted(((self.tags[j], round(float(p[j]), 3)) for j in np.flatnonzero(row)), key=lambda kv: -kv[1]))
             for p, row in zip(probs, preds)

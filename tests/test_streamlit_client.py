@@ -24,11 +24,16 @@ def test_health(http):
 
 
 def test_predict(http):
-    assert "python" in client.predict("How do I parse JSON in Python?", BASE, http=http)
+    assert "python" in client.predict("How do I parse JSON in Python?", base_url=BASE, http=http)
 
 
 def test_predict_batch_is_chunked(http):
     titles = [f"How do I parse JSON in Python? {i}" for i in range(client.API_MAX_BATCH + 10)]
-    preds = client.predict_batch(titles, BASE, http=http)
+    preds = client.predict_batch(titles, base_url=BASE, http=http)
     assert len(preds) == len(titles)
     assert all(len(p) >= 1 for p in preds)
+
+
+def test_predict_with_threshold(http):
+    tags = client.predict("How do I parse JSON in Python?", threshold=0.0, base_url=BASE, http=http)
+    assert len(tags) == client.health(BASE, http=http)["n_tags"]

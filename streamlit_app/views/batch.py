@@ -29,7 +29,7 @@ st.caption(f"{len(titles)} title(s) ready")
 if st.button("Predict tags", type="primary", disabled=not titles):
     try:
         with st.spinner(f"Predicting {len(titles)} titles..."):
-            preds = client.predict_batch(titles)
+            preds = client.predict_batch(titles, st.session_state.get("threshold"))
     except requests.RequestException as e:
         st.error(f"Prediction failed: {e}")
         st.stop()

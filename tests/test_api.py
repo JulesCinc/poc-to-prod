@@ -62,3 +62,21 @@ def test_batch_matches_single(client):
 )
 def test_invalid_input(client, path, payload):
     assert client.post(path, json=payload).status_code == 422
+
+
+def test_threshold_override(client):
+    title = "Select rows from a MySQL table where date is between two values"
+    default = client.post("/predict", json={"title": title}).json()["tags"]
+    strict = client.post("/predict", json={"title": title, "threshold": 1.0}).json()["tags"]
+    loose = client.post("/predict", json={"title": title, "threshold": 0.0}).json()["tags"]
+    n_tags = client.get("/health").json()["n_tags"]
+    assert len(strict) == 1  # only the always-kept top-1 tag
+    assert len(loose) == n_tags  # every probability is >= 0
+    assert len(strict) <= len(default) <= len(loose)
+    batch = client.post("/predict/batch", json={"titles": [title], "threshold": 0.0}).json()["predictions"][0]["tags"]
+    assert batch == loose
+
+
+@pytest.mark.parametrize("threshold", [-0.1, 1.5])
+def test_invalid_threshold(client, threshold):
+    assert client.post("/predict", json={"title": "x", "threshold": threshold}).status_code == 422

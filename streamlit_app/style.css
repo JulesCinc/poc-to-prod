@@ -62,14 +62,16 @@ p, label, li, input, textarea, button, a { font-size: 0.7rem !important; line-he
 [data-testid="stSidebarNavLink"] p::before { content: "▶ "; visibility: hidden; }
 [data-testid="stSidebarNavLink"][aria-current] p::before,
 [data-testid="stSidebarNavLink"]:hover p::before { visibility: visible; }
-[data-testid="stSidebarNavLink"]:hover:not([aria-current]) p::before { animation: blink 1s steps(1) infinite; }
+/* only one cursor: hovering another entry moves it away from the selected one */
+[data-testid="stSidebarNavItems"]:has([data-testid="stSidebarNavLink"]:hover) [data-testid="stSidebarNavLink"][aria-current]:not(:hover) p::before { visibility: hidden; }
 
 /* ---------- radio options as a menu ---------- */
 [data-testid="stRadioGroup"] { display: inline-flex !important; gap: 0 24px; width: auto !important; }
 [data-testid="stRadioOption"] > div > div:not([data-testid]) { display: none !important; } /* hide the circle */
 [data-testid="stRadioOption"] p::before { content: "▶ "; visibility: hidden; }
 [data-testid="stRadioOption"]:has(input:checked) p::before { visibility: visible; }
-[data-testid="stRadioOption"]:hover:not(:has(input:checked)) p::before { visibility: visible; animation: blink 1s steps(1) infinite; }
+[data-testid="stRadioOption"]:hover p::before { visibility: visible; }
+[data-testid="stRadioGroup"]:has([data-testid="stRadioOption"]:hover) [data-testid="stRadioOption"]:has(input:checked):not(:hover) p::before { visibility: hidden; }
 
 /* ---------- buttons: small menu boxes, ▶ appears on hover ---------- */
 .stButton > button,
@@ -136,3 +138,44 @@ h1::after { content: " ▮"; animation: blink 1s steps(1) infinite; }
 /* the nav separator line would sit inside the menu box */
 [data-testid="stSidebarNavSeparator"] { display: none; }
 [data-testid="stSidebarNavItems"] { padding: 0 !important; margin: 0 !important; }
+
+/* ---------- threshold slider as a draggable health bar ---------- */
+.st-key-hp_box {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 6px var(--mid);
+  padding: 14px 16px 10px;
+  gap: 6px !important;
+}
+.st-key-hp_box [data-testid="stSliderTickBar"] { display: none; }
+.st-key-hp_box [role="group"] > div { clip-path: inset(-40px -40px -40px 0); } /* cut the fill at the bar's left edge */
+/* the bar frame (hides Streamlit's own gradient) */
+.st-key-hp_box [role="group"] > div > div:first-child {
+  height: 18px !important;
+  background: var(--paper) !important;
+  border: 3px solid var(--ink);
+  border-radius: 9px !important;
+  box-sizing: border-box;
+}
+/* the thumb: a small dark notch; its ::before draws the fill, so it follows the mouse live */
+.st-key-hp_box [role="group"] > div > div:nth-child(2) {
+  width: 6px !important;
+  height: 22px !important;
+  border-radius: 2px !important;
+  background: var(--ink) !important;
+  box-shadow: none !important;
+}
+.st-key-hp_box [role="group"] > div > div:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 7px;
+  height: 8px;
+  width: 1000px;
+  background: var(--hp-slider, var(--hp));
+  border-radius: 4px 0 0 4px;
+  pointer-events: none;
+}
+.st-key-hp_box [data-testid="stSliderThumbValue"] p { font-size: 0.6rem !important; color: var(--ink) !important; }
+.st-key-hp_box [role="group"] { margin-top: 8px; }
