@@ -7,6 +7,7 @@ Multi-label tag prediction from a Stack Overflow question title.
 | `tag_classifier.ipynb` | baseline TF-IDF + Logistic Regression → `model.joblib` |
 | `bert_tagger.ipynb` | BERT fine-tuning on Colab (GPU) → `bert_tagger_model/` |
 | `api/` | FastAPI service that serves either model |
+| `streamlit_app/` | Streamlit web UI calling the API |
 | `tests/` | API tests (run on `model.joblib`, no GPU needed) |
 
 ## 1. Train BERT with checkpoints (Colab)
@@ -59,7 +60,23 @@ curl -X POST localhost:8000/predict/batch -H "Content-Type: application/json" \
      -d '{"titles": ["How do I parse JSON in Python?", "jQuery click event not firing"]}'
 ```
 
-## 4. Tests
+## 4. Web UI (Streamlit)
+
+A small front-end in `streamlit_app/` that calls the API over HTTP (it does not load the model itself).
+Start the API first (section 3), then in another terminal:
+
+```bash
+uv run streamlit run streamlit_app/app.py   # opens http://localhost:8501
+```
+
+- **Single title**: type a question title, see predicted tags with their probabilities.
+- **Batch**: paste titles (one per line) or upload a CSV and pick the title column; results table + CSV download.
+- The sidebar shows the API status and the served model (type, number of tags, threshold).
+
+The API address defaults to `http://127.0.0.1:8000`; override with `API_URL`
+(PowerShell: `$env:API_URL="http://host:port"`).
+
+## 5. Tests
 
 ```bash
 uv run pytest

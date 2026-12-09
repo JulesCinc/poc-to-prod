@@ -13,6 +13,8 @@ dependencies = [
     "nbconvert>=7.16",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
+    "streamlit>=1.68.0",
+    "requests>=2.34.2",
 ]
 
 [project.optional-dependencies]
