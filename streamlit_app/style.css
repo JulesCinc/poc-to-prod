@@ -1,0 +1,114 @@
+/* Retro 8-bit handheld look. Palette: darkest -> lightest */
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
+:root {
+  --gb-0: #0f380f;
+  --gb-1: #306230;
+  --gb-2: #8bac0f;
+  --gb-3: #9bbc0f;
+}
+
+html, body, [class*="st-"], h1, h2, h3, h4, p, label, input, textarea, button, li, span {
+  font-family: "Press Start 2P", monospace !important;
+}
+
+/* keep Streamlit's icon font for material icons */
+[data-testid="stIconMaterial"], .material-symbols-rounded {
+  font-family: "Material Symbols Rounded" !important;
+}
+
+h1 { font-size: 1.3rem !important; line-height: 1.6 !important; }
+h2, h3 { font-size: 0.95rem !important; line-height: 1.6 !important; }
+p, label, li, input, textarea, button { font-size: 0.7rem !important; line-height: 1.8 !important; }
+
+/* subtle LCD scanlines over the whole screen */
+[data-testid="stAppViewContainer"] {
+  background-color: var(--gb-3);
+  background-image: repeating-linear-gradient(0deg, rgba(15, 56, 15, 0.05) 0 2px, transparent 2px 4px);
+}
+
+[data-testid="stHeader"] { background: transparent; }
+
+/* "dialogue box": thick double border */
+[data-testid="stForm"],
+[data-testid="stAlert"],
+[data-testid="stFileUploaderDropzone"],
+[data-testid="stDataFrame"] {
+  background: var(--gb-3) !important;
+  border: 6px double var(--gb-0) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--gb-1);
+}
+
+[data-testid="stAlert"] > div { background: transparent !important; color: var(--gb-0) !important; }
+
+/* sidebar = console side panel */
+[data-testid="stSidebar"] {
+  background: var(--gb-2) !important;
+  border-right: 6px solid var(--gb-0);
+}
+
+/* pixel buttons with hard drop shadow */
+.stButton > button,
+[data-testid="stFormSubmitButton"] > button,
+[data-testid="stDownloadButton"] > button {
+  background: var(--gb-1) !important;
+  color: var(--gb-3) !important;
+  border: 4px solid var(--gb-0) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--gb-0);
+  transition: none;
+}
+.stButton > button:hover,
+[data-testid="stFormSubmitButton"] > button:hover,
+[data-testid="stDownloadButton"] > button:hover {
+  background: var(--gb-0) !important;
+}
+.stButton > button:active,
+[data-testid="stFormSubmitButton"] > button:active,
+[data-testid="stDownloadButton"] > button:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+.stButton > button::before,
+[data-testid="stFormSubmitButton"] > button::before { content: "▶ "; }
+
+/* text inputs */
+input, textarea, [data-baseweb="select"] > div {
+  background: var(--gb-3) !important;
+  color: var(--gb-0) !important;
+  border-radius: 0 !important;
+}
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+  border: 4px solid var(--gb-0) !important;
+  border-radius: 0 !important;
+}
+
+/* progress bars look like an RPG health bar */
+[data-testid="stProgress"] [role="progressbar"] > div {
+  height: 14px !important;
+  background: var(--gb-2) !important;
+  border: 3px solid var(--gb-0);
+  border-radius: 0 !important;
+}
+[data-testid="stProgress"] [role="progressbar"] > div > div > div,
+[data-testid="stProgress"] [role="progressbar"] > div > div {
+  background: var(--gb-1) !important;
+  border-radius: 0 !important;
+}
+
+/* blinking cursor after titles */
+h1::after { content: " ▮"; animation: gb-blink 1s steps(1) infinite; }
+@keyframes gb-blink { 50% { opacity: 0; } }
+
+/* inline code (e.g. API address in the sidebar) */
+code {
+  font-family: "Press Start 2P", monospace !important;
+  font-size: 0.6rem !important;
+  background: var(--gb-0) !important;
+  color: var(--gb-3) !important;
+  border-radius: 0 !important;
+  padding: 2px 4px !important;
+}
+
+input::placeholder, textarea::placeholder { color: var(--gb-1) !important; opacity: 0.6 !important; }
