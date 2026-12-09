@@ -86,3 +86,33 @@ def test_threshold_override(client):
 @pytest.mark.parametrize("threshold", [-0.1, 1.5])
 def test_invalid_threshold(client, threshold):
     assert client.post("/predict", json={"title": "x", "threshold": threshold}).status_code == 422
+
+
+def test_health_lists_models(client):
+    body = client.get("/health").json()
+    assert [m["name"] for m in body["models"]] == ["tfidf-logreg"]
+    assert len(body["models"][0]["tags"]) == body["n_tags"]
+
+
+def test_include_all(client):
+    title = "How do I parse JSON in Python?"
+    body = client.post("/predict", json={"title": title, "include_all": True}).json()
+    n_tags = client.get("/health").json()["n_tags"]
+    assert len(body["all_tags"]) == n_tags
+    assert all(body["all_tags"][t] == p for t, p in body["tags"].items())  # kept tags are a subset
+    assert "all_tags" not in client.post("/predict", json={"title": title}).json()
+
+
+def test_model_selection(client):
+    ok = client.post("/predict", json={"title": "x y", "model": "tfidf-logreg"})
+    assert ok.status_code == 200 and ok.json()["model"] == "tfidf-logreg"
+    assert client.post("/predict", json={"title": "x y", "model": "nope"}).status_code == 404
+
+
+def test_metrics(client):
+    client.post("/predict", json={"title": "How do I parse JSON in Python?"})
+    client.get("/does-not-exist")
+    routes = client.get("/metrics").json()["routes"]
+    assert routes["POST /predict"]["requests"] >= 1
+    assert routes["POST /predict"]["latency_ms_p95"] >= 0
+    assert routes["GET other"]["errors"] >= 1  # unknown URLs grouped, counted as errors

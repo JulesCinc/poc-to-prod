@@ -197,3 +197,34 @@ div:has(> [data-testid="InputInstructions"]) { position: static !important; }
   font-size: 0.5rem !important;
   color: var(--mid) !important;
 }
+
+/* ---------- tag health bars (ui.hp_bars) ---------- */
+.hp-row { margin: 0 0 12px; }
+.hp-label { display: flex; justify-content: space-between; font-size: 0.65rem; margin-bottom: 4px; }
+.hp-track {
+  height: 16px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  padding: 2px;
+  box-sizing: border-box;
+}
+.hp-fill { height: 100%; border-radius: 4px; min-width: 2px; }
+.hp-muted .hp-label { color: var(--mid); }
+
+/* ---------- boxes: dialogue, journal, scores, expander ---------- */
+.st-key-dialog,
+.st-key-journal,
+.st-key-scores,
+[data-testid="stExpander"] details {
+  background: var(--paper);
+  border: 4px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 6px var(--mid);
+  padding: 16px 18px;
+}
+[data-testid="stExpander"] details { padding: 4px 8px; }
+[data-testid="stExpander"] summary:hover { color: var(--ink) !important; }
+.st-key-dialog p { font-size: 0.75rem !important; line-height: 2 !important; margin: 0; }
+[data-testid="stMetricValue"] { font-size: 1rem !important; }
+[data-testid="stMetricLabel"] p { font-size: 0.6rem !important; }

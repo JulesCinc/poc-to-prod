@@ -37,3 +37,7 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+filterwarnings = [
+    # the client passes timeout= (needed with requests); harmless with FastAPI's TestClient
+    "ignore:You should not use the 'timeout' argument",
+]

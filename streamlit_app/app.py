@@ -9,14 +9,19 @@ import requests
 import streamlit as st
 
 import client
+from ui import hp_color
 
 st.set_page_config(page_title="Stack Overflow tagger", page_icon="🏷️")
 st.html(f"<style>{(Path(__file__).parent / 'style.css').read_text(encoding='utf-8')}</style>")
 
 
-def hp_color(value: float) -> str:
-    "RPG health-bar colour: green when high, yellow in the middle, red when low."
-    return "#38b838" if value > 0.5 else "#e8c020" if value > 0.2 else "#e03030"
+def model_info(name: str) -> dict:
+    return next(m for m in st.session_state["health"]["models"] if m["name"] == name)
+
+
+def reset_threshold() -> None:
+    "Back to the selected model's tuned threshold (also called when the model changes)."
+    st.session_state["threshold"] = round(model_info(st.session_state["model"])["threshold"], 2)
 
 
 def threshold_widget(model_threshold: float) -> None:
@@ -33,17 +38,26 @@ def threshold_widget(model_threshold: float) -> None:
             f"Reset ({model_threshold:.2f})",
             key="hp_reset",
             disabled=value == model_threshold,
-            on_click=lambda: st.session_state.update(threshold=model_threshold),
+            on_click=reset_threshold,
         )
+
 
 with st.sidebar:
     st.caption(f"API: `{client.API_URL}`")
     try:
-        h = client.health()
+        st.session_state["health"] = h = client.health()
         st.success("API online")
-        st.write(f"**Model:** {h['model_type']}  \n**Tags:** {h['n_tags']}")
-        threshold_widget(round(h["threshold"], 2))
+        names = [m["name"] for m in h["models"]]
+        if st.session_state.get("model") not in names:
+            st.session_state["model"] = names[0]
+            st.session_state.pop("threshold", None)
+        if len(names) > 1:
+            st.selectbox("Model", names, key="model", on_change=reset_threshold)
+        info = model_info(st.session_state["model"])
+        st.write(f"**Model:** {info['name']}  \n**Tags:** {info['n_tags']}")
+        threshold_widget(round(info["threshold"], 2))
     except requests.RequestException as e:
+        st.session_state.pop("health", None)
         st.error(f"API unreachable: {e.__class__.__name__}")
         st.caption("Start it with `uv run uvicorn api.main:app`, or set `API_URL`.")
 
@@ -51,6 +65,8 @@ pg = st.navigation(
     [
         st.Page("views/single.py", title="Single title", default=True),
         st.Page("views/batch.py", title="Batch"),
+        st.Page("views/compare.py", title="Compare"),
+        st.Page("views/stats.py", title="Stats"),
     ]
 )
 pg.run()

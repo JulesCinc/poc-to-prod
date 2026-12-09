@@ -24,7 +24,15 @@ def test_health(http):
 
 
 def test_predict(http):
-    assert "python" in client.predict("How do I parse JSON in Python?", base_url=BASE, http=http)
+    res = client.predict("How do I parse JSON in Python?", base_url=BASE, http=http)
+    assert "python" in res["tags"]
+    assert "all_tags" not in res
+
+
+def test_predict_include_all_and_model(http):
+    res = client.predict("How do I parse JSON in Python?", model="tfidf-logreg", include_all=True, base_url=BASE, http=http)
+    assert res["model"] == "tfidf-logreg"
+    assert len(res["all_tags"]) == client.health(BASE, http=http)["n_tags"]
 
 
 def test_predict_batch_is_chunked(http):
@@ -35,5 +43,9 @@ def test_predict_batch_is_chunked(http):
 
 
 def test_predict_with_threshold(http):
-    tags = client.predict("How do I parse JSON in Python?", threshold=0.0, base_url=BASE, http=http)
+    tags = client.predict("How do I parse JSON in Python?", threshold=0.0, base_url=BASE, http=http)["tags"]
     assert len(tags) == client.health(BASE, http=http)["n_tags"]
+
+
+def test_metrics(http):
+    assert "routes" in client.metrics(BASE, http=http)
