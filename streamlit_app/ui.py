@@ -6,6 +6,7 @@ Kept free of API calls so the pure helpers can be unit-tested.
 from __future__ import annotations
 
 import html
+import io
 import os
 import random
 import re
@@ -15,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-DATA_PATH = Path(os.getenv("DATA_PATH", Path(__file__).resolve().parent.parent / "stackoverflow_posts.csv"))
+DATA_PATH = Path(os.getenv("DATA_PATH", Path(__file__).resolve().parent.parent / "stackoverflow_questions.csv"))
 
 
 # ---------------------------------------------------------------- health bars
@@ -62,7 +63,36 @@ def load_dataset(path: str = str(DATA_PATH)) -> pd.DataFrame | None:
     "One row per question: title + list of true tags. None if the CSV is not available."
     if not Path(path).exists():
         return None
-    return group_long_format(pd.read_csv(path))
+    return to_examples(read_csv_any(Path(path).read_bytes()))
+
+
+def read_csv_any(data: bytes) -> pd.DataFrame:
+    "CSV separated by `,` or `;` (guessed from the header line), with or without a UTF-8 BOM."
+    text = data.decode("utf-8-sig")
+    header = text.split("\n", 1)[0]
+    return pd.read_csv(io.StringIO(text), sep=";" if header.count(";") > header.count(",") else ",")
+
+
+def to_examples(df: pd.DataFrame) -> pd.DataFrame | None:
+    "A dataset in one of the known formats -> one row per question (title, true_tags). None if not recognised."
+    if {"post_id", "tag_name", "title"} <= set(df.columns):
+        return group_long_format(df.dropna(subset=["tag_name"]))
+    if "question" in df.columns and any(c.startswith("tag") for c in df.columns):
+        return group_wide_format(df)
+    return None
+
+
+def group_wide_format(df: pd.DataFrame) -> pd.DataFrame:
+    "Dataset format (`question`, `tag1`..`tagN`) -> one row per question with a list of tags."
+    tag_cols = [c for c in df.columns if c.startswith("tag")]
+
+    def row_tags(row: pd.Series) -> list[str]:
+        return list(dict.fromkeys(t for t in (str(v).strip().lower() for v in row.dropna()) if t))
+
+    out = pd.DataFrame(
+        {"title": df["question"].astype(str).str.strip(), "true_tags": df[tag_cols].apply(row_tags, axis=1)}
+    )
+    return out[out["true_tags"].str.len() > 0].reset_index(drop=True)
 
 
 def group_long_format(df: pd.DataFrame) -> pd.DataFrame:
