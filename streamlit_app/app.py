@@ -66,7 +66,6 @@ pg = st.navigation(
     [
         st.Page("views/single.py", title="Single title", default=True),
         st.Page("views/batch.py", title="Batch"),
-        st.Page("views/compare.py", title="Compare"),
         st.Page("views/stats.py", title="Stats"),
     ]
 )

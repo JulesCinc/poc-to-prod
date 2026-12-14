@@ -81,24 +81,7 @@ def test_batch_dataset_sample_scores(at):
     assert len(at.dataframe[0].value) == 50
 
 
-def test_compare_single_model(at):
-    at.switch_page("views/compare.py").run()
-    no_errors(at)
-    assert "single model" in at.info[0].value
-
-
 def test_stats(at):
     at.switch_page("views/stats.py").run()
     no_errors(at)
     assert [m.label for m in at.metric] == ["Uptime", "Requests", "Errors"]
-
-
-def test_compare_two_models(at, monkeypatch):
-    from api import main
-
-    monkeypatch.setitem(main.models, "tfidf-copy", main.models["tfidf-logreg"])
-    at.switch_page("views/compare.py").run()
-    at.text_input(key="cmp_title").input("How do I parse JSON in Python?")
-    at.button[0].click().run()
-    no_errors(at)
-    assert [h.value for h in at.subheader] == ["tfidf-logreg", "tfidf-copy"]
