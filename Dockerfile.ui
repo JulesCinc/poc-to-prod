@@ -18,7 +18,7 @@ COPY --from=build /app/.venv .venv
 COPY .streamlit/ .streamlit/
 COPY streamlit_app/ streamlit_app/
 # real questions for the "random question" / "dataset sample" features
-COPY stackoverflow_posts.csv .
+COPY stackoverflow_questions.csv .
 # files stay owned by root (read-only for the app), the process runs unprivileged
 RUN useradd --create-home app
 USER app

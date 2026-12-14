@@ -40,10 +40,11 @@ def no_errors(at):
     assert not at.error, [e.value for e in at.error]
 
 
-def test_sidebar(at):
+def test_sidebar(at, api):
     no_errors(at)
     assert at.sidebar.success[0].value == "API online"
-    assert at.slider(key="threshold").value == pytest.approx(0.56)
+    # the slider starts at the threshold tuned for the served model
+    assert at.slider(key="threshold").value == pytest.approx(api.get("/health").json()["threshold"])
 
 
 def test_single_prediction_and_journal(at):

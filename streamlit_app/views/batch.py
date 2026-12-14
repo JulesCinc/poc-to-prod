@@ -27,14 +27,14 @@ elif source == "Upload CSV":
     file = st.file_uploader("CSV file", type="csv")
     st.caption(
         "Either one row per title (optional tags column, e.g. `python, json`), "
-        "or the dataset format (`post_id`, `tag_name`, `title`)."
+        "or a dataset format: `question;tag1;…;tag5`, or `post_id`, `tag_name`, `title`."
     )
     if file is not None:
-        df_in = pd.read_csv(file)
-        if {"post_id", "tag_name", "title"} <= set(df_in.columns):
-            grouped = ui.group_long_format(df_in)
+        df_in = ui.read_csv_any(file.getvalue())
+        grouped = ui.to_examples(df_in)
+        if grouped is not None:
             titles, true_tags = grouped["title"].tolist(), grouped["true_tags"].tolist()
-            st.caption("Dataset format detected: tags grouped per post.")
+            st.caption("Dataset format detected: tags grouped per question.")
         else:
             cols = list(df_in.columns)
             title_col = st.selectbox("Titles column", cols, index=cols.index("title") if "title" in cols else 0)

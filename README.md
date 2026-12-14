@@ -2,15 +2,39 @@
 
 Multi-label tag prediction from a Stack Overflow question title.
 
+## Live demo (Render)
+
+| service | URL |
+|---|---|
+| **Web UI** (Streamlit) | https://poc-to-prod-api.onrender.com |
+| **API** (FastAPI, docs at `/docs`) | https://poc-to-prod.onrender.com |
+
+Both run on Render's free plan: after ~15 min without traffic they go to sleep, and the first visit
+takes about a minute to wake them up (if the sidebar says "API unreachable", refresh the page).
+Each push to the deployed branch redeploys both services.
+
 | file | role |
 |---|---|
+| `stackoverflow_questions.csv` | training data: `question;tag1;…;tag5` (4,000 questions) |
 | `tag_classifier.ipynb` | baseline TF-IDF + Logistic Regression → `model.joblib` |
 | `bert_tagger.ipynb` | BERT fine-tuning on Colab (GPU) → `bert_tagger_model/` |
 | `api/` | FastAPI service that serves either model |
 | `streamlit_app/` | Streamlit web UI calling the API |
 | `tests/` | API tests (run on `model.joblib`, no GPU needed) |
 
-## 1. Train BERT with checkpoints (Colab)
+## 1. Train the baseline (TF-IDF + Logistic Regression)
+
+`tag_classifier.ipynb` reads `stackoverflow_questions.csv`, keeps the tags present on at least
+`MIN_TAG_COUNT` questions, tunes the model and its threshold, and writes `model.joblib`
+(the model served by the API and deployed on Render). To retrain end to end:
+
+```bash
+uv run jupyter nbconvert --to notebook --execute --inplace tag_classifier.ipynb
+```
+
+(or open it in Jupyter / VS Code and *Run All*). Settings live in the first code cell.
+
+## 1b. Train BERT with checkpoints (Colab)
 
 `bert_tagger.ipynb` mounts Google Drive and writes a **checkpoint at every epoch** to
 `MyDrive/poc-to-prod/bert_tagger_checkpoints/` (max 2 kept, the best one is never deleted).
@@ -70,14 +94,24 @@ uv run streamlit run streamlit_app/app.py   # opens http://localhost:8501
 ```
 
 - **Single title**: type a question title, see predicted tags with their probabilities.
-- **Batch**: paste titles (one per line) or upload a CSV and pick the title column; results table + CSV download.
+- **Batch**: paste titles (one per line), upload a CSV (any titles column, or the dataset format, which also
+  gives a precision / recall score), or draw a random sample of the dataset; results table + CSV download.
 - The sidebar shows the API status and the served model, plus a **threshold slider** (health-bar style)
   that overrides the model's tuned threshold for both pages; "Reset" goes back to the tuned value.
 
 The API address defaults to `http://127.0.0.1:8000`; override with `API_URL`
 (PowerShell: `$env:API_URL="http://host:port"`).
 
-## 5. Tests
+## 5. Docker
+
+```bash
+docker compose up --build   # API on http://localhost:8000, UI on http://localhost:8501
+```
+
+`Dockerfile.api` and `Dockerfile.ui` are the images deployed on Render (they read the `PORT` it injects);
+the UI service needs `API_URL` set to the API's URL.
+
+## 6. Tests
 
 ```bash
 uv run pytest

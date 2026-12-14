@@ -34,6 +34,24 @@ def test_group_long_format():
     assert out["true_tags"].tolist() == [["a", "b"], ["c"]]
 
 
+def test_read_wide_format_with_bom_and_semicolons():
+    data = '﻿question;tag1;tag2;tag3\n"a; b";Python; json;\nc;java;java;\nd;;;\n'.encode()
+    out = ui.to_examples(ui.read_csv_any(data))
+    assert out["title"].tolist() == ["a; b", "c"]  # the untagged row is dropped
+    assert out["true_tags"].tolist() == [["python", "json"], ["java"]]  # normalised, deduplicated
+
+
+def test_read_long_format_with_commas():
+    data = b"post_id,tag_name,tag_position,title\n1,b,1,t1\n1,a,0,t1\n2,,0,t2\n"
+    out = ui.to_examples(ui.read_csv_any(data))
+    assert out["title"].tolist() == ["t1"]
+    assert out["true_tags"].tolist() == [["a", "b"]]
+
+
+def test_unknown_format():
+    assert ui.to_examples(ui.read_csv_any(b"title,whatever\nx,y\n")) is None
+
+
 def test_evaluate():
     true = [["python", "json"], ["java"], ["unknown-tag"]]
     pred = [["python"], ["java", "android"], ["php"]]
