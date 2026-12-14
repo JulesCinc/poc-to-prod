@@ -1,0 +1,13 @@
+# Retro handheld theme: off-white LCD + dark ink (see streamlit_app/style.css for the pixel look)
+[theme]
+base = "light"
+primaryColor = "#383830"
+backgroundColor = "#dcdccc"
+secondaryBackgroundColor = "#f8f8f0"
+textColor = "#202020"
+borderColor = "#202020"
+baseRadius = "none"
+
+[client]
+# hide the "Deploy" button and developer options; the ⋮ menu keeps the viewer entries
+toolbarMode = "viewer"

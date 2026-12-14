@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+**/__pycache__
+.ipynb_checkpoints
+*.ipynb
+tests
+bert_tagger_model
+bert_tagger_checkpoints
+*.zip

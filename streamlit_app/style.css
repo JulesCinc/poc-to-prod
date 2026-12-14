@@ -1,0 +1,234 @@
+/* Retro 8-bit handheld look: off-white LCD, dark ink, RPG-style menu boxes */
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
+:root {
+  --ink: #202020;     /* text, outer borders */
+  --mid: #585850;     /* inner borders, muted text */
+  --paper: #f8f8f0;   /* menu / dialogue boxes */
+  --lcd: #dcdccc;     /* screen background */
+  --lcd-dark: #c8c8b4;
+  --hp: #38b838;      /* health-bar green */
+}
+
+html, body, [class*="st-"], h1, h2, h3, h4, p, label, input, textarea, button, li, span, a {
+  font-family: "Press Start 2P", monospace !important;
+}
+
+/* keep Streamlit's icon font for material icons */
+[data-testid="stIconMaterial"], .material-symbols-rounded {
+  font-family: "Material Symbols Rounded" !important;
+}
+
+h1 { font-size: 1.3rem !important; line-height: 1.6 !important; }
+h2, h3 { font-size: 0.95rem !important; line-height: 1.6 !important; }
+p, label, li, input, textarea, button, a { font-size: 0.7rem !important; line-height: 1.8 !important; }
+
+/* LCD screen: off-white with scanlines */
+[data-testid="stAppViewContainer"] {
+  background-color: var(--lcd);
+  background-image: repeating-linear-gradient(0deg, rgba(32, 32, 32, 0.06) 0 2px, transparent 2px 4px);
+}
+[data-testid="stHeader"] { background: transparent; }
+
+/* ---------- RPG menu box: rounded, outer dark border + inner grey border ---------- */
+[data-testid="stSidebarNav"],
+[data-testid="stRadioGroup"],
+[data-testid="stForm"],
+[data-testid="stAlert"],
+[data-testid="stFileUploaderDropzone"],
+[data-testid="stDataFrame"] {
+  background: var(--paper) !important;
+  border: 4px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 6px var(--mid);
+  padding: 14px 16px !important;
+}
+[data-testid="stDataFrame"] { padding: 8px !important; box-sizing: border-box !important; max-width: 100% !important; }
+/* Streamlit sizes the grid to the full column width (inline style): shrink it so the frame and padding fit */
+[data-testid="stDataFrame"] > div:has(.stDataFrameGlideDataEditor) { max-width: 100% !important; }
+[data-testid="stAlert"] > div { background: transparent !important; color: var(--ink) !important; }
+
+/* ---------- sidebar ---------- */
+[data-testid="stSidebar"] {
+  background: var(--lcd-dark) !important;
+  border-right: 4px solid var(--ink);
+}
+[data-testid="stSidebarNav"] { margin: 0 12px; }
+
+/* menu entries: ▶ cursor on the selected one (and on hover) */
+[data-testid="stSidebarNavLink"] {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+[data-testid="stSidebarNavLink"] p { color: var(--ink) !important; font-weight: normal !important; }
+[data-testid="stSidebarNavLink"] p::before { content: "▶ "; visibility: hidden; }
+[data-testid="stSidebarNavLink"][aria-current] p::before,
+[data-testid="stSidebarNavLink"]:hover p::before { visibility: visible; }
+/* only one cursor: hovering another entry moves it away from the selected one */
+[data-testid="stSidebarNavItems"]:has([data-testid="stSidebarNavLink"]:hover) [data-testid="stSidebarNavLink"][aria-current]:not(:hover) p::before { visibility: hidden; }
+
+/* ---------- radio options as a menu ---------- */
+[data-testid="stRadioGroup"] { display: inline-flex !important; gap: 0 24px; width: auto !important; }
+[data-testid="stRadioOption"] > div > div:not([data-testid]) { display: none !important; } /* hide the circle */
+[data-testid="stRadioOption"] p::before { content: "▶ "; visibility: hidden; }
+[data-testid="stRadioOption"]:has(input:checked) p::before { visibility: visible; }
+[data-testid="stRadioOption"]:hover p::before { visibility: visible; }
+[data-testid="stRadioGroup"]:has([data-testid="stRadioOption"]:hover) [data-testid="stRadioOption"]:has(input:checked):not(:hover) p::before { visibility: hidden; }
+
+/* ---------- buttons: small menu boxes, ▶ appears on hover ---------- */
+.stButton > button,
+[data-testid="stFormSubmitButton"] > button,
+[data-testid="stDownloadButton"] > button,
+[data-testid="stBaseButton-secondary"] {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border: 4px solid var(--ink) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--mid);
+  transition: none;
+}
+.stButton > button p::before,
+[data-testid="stFormSubmitButton"] > button p::before,
+[data-testid="stDownloadButton"] > button p::before { content: "▶ "; visibility: hidden; }
+.stButton > button:hover p::before,
+[data-testid="stFormSubmitButton"] > button:hover p::before,
+[data-testid="stDownloadButton"] > button:hover p::before { visibility: visible; }
+.stButton > button:active,
+[data-testid="stFormSubmitButton"] > button:active,
+[data-testid="stDownloadButton"] > button:active { transform: translateY(2px); }
+button:disabled { opacity: 0.5; }
+
+/* ---------- text inputs ---------- */
+input, textarea, [data-baseweb="select"] > div {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+  border: 3px solid var(--ink) !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+}
+input::placeholder, textarea::placeholder { color: var(--mid) !important; opacity: 0.6 !important; }
+
+/* ---------- progress bars look like an RPG health bar ---------- */
+[data-testid="stProgress"] [role="progressbar"] > div {
+  height: 14px !important;
+  background: var(--paper) !important;
+  border: 3px solid var(--ink);
+  border-radius: 8px !important;
+}
+[data-testid="stProgress"] [role="progressbar"] > div > div > div,
+[data-testid="stProgress"] [role="progressbar"] > div > div {
+  background: var(--hp) !important;
+  border-radius: 4px !important;
+}
+
+/* inline code (e.g. API address in the sidebar) */
+code {
+  font-family: "Press Start 2P", monospace !important;
+  font-size: 0.6rem !important;
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+  border-radius: 0 !important;
+  padding: 2px 4px !important;
+}
+
+/* blinking cursor after titles */
+h1::after { content: " ▮"; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* the nav separator line would sit inside the menu box */
+[data-testid="stSidebarNavSeparator"] { display: none; }
+[data-testid="stSidebarNavItems"] { padding: 0 !important; margin: 0 !important; }
+
+/* ---------- threshold slider as a draggable health bar ---------- */
+.st-key-hp_box {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 6px var(--mid);
+  padding: 14px 16px 10px;
+  gap: 6px !important;
+}
+.st-key-hp_box [data-testid="stSliderTickBar"] { display: none; }
+.st-key-hp_box [role="group"] > div { clip-path: inset(-40px -40px -40px 0); } /* cut the fill at the bar's left edge */
+/* the bar frame (hides Streamlit's own gradient) */
+.st-key-hp_box [role="group"] > div > div:first-child {
+  height: 18px !important;
+  background: var(--paper) !important;
+  border: 3px solid var(--ink);
+  border-radius: 9px !important;
+  box-sizing: border-box;
+}
+/* the thumb: a small dark notch; its ::before draws the fill, so it follows the mouse live */
+.st-key-hp_box [role="group"] > div > div:nth-child(2) {
+  width: 6px !important;
+  height: 22px !important;
+  border-radius: 2px !important;
+  background: var(--ink) !important;
+  box-shadow: none !important;
+}
+.st-key-hp_box [role="group"] > div > div:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 7px;
+  height: 8px;
+  width: 1000px;
+  background: var(--hp-slider, var(--hp));
+  border-radius: 4px 0 0 4px;
+  pointer-events: none;
+}
+.st-key-hp_box [data-testid="stSliderThumbValue"] p { font-size: 0.6rem !important; color: var(--ink) !important; }
+.st-key-hp_box [role="group"] { margin-top: 8px; }
+.st-key-hp_box .hp-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.5rem;
+  color: var(--mid);
+  margin: -2px 0 0;
+  padding-bottom: 10px;
+}
+
+/* "Press Enter to submit": below the field instead of over the typed text */
+div:has(> [data-testid="InputInstructions"]) { position: static !important; }
+[data-testid="InputInstructions"] {
+  position: static !important;
+  text-align: right;
+  margin-top: 4px;
+  font-size: 0.5rem !important;
+  color: var(--mid) !important;
+}
+
+/* ---------- tag health bars (ui.hp_bars) ---------- */
+.hp-row { margin: 0 0 12px; }
+.hp-label { display: flex; justify-content: space-between; font-size: 0.65rem; margin-bottom: 4px; }
+.hp-track {
+  height: 16px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  padding: 2px;
+  box-sizing: border-box;
+}
+.hp-fill { height: 100%; border-radius: 4px; min-width: 2px; }
+.hp-muted .hp-label { color: var(--mid); }
+
+/* ---------- boxes: dialogue, journal, scores, expander ---------- */
+.st-key-dialog,
+.st-key-journal,
+.st-key-scores,
+[data-testid="stExpander"] details {
+  background: var(--paper);
+  border: 4px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 6px var(--mid);
+  padding: 16px 18px;
+}
+[data-testid="stExpander"] details { padding: 4px 8px; }
+[data-testid="stExpander"] summary:hover { color: var(--ink) !important; }
+.st-key-dialog p { font-size: 0.75rem !important; line-height: 2 !important; margin: 0; }
+/* Streamlit's -1rem bottom margin offsets the paragraph margin removed above: without this the text overflows the box */
+.st-key-dialog [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+[data-testid="stMetricValue"] { font-size: 1rem !important; }
+[data-testid="stMetricLabel"] p { font-size: 0.6rem !important; }

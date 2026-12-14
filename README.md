@@ -7,6 +7,7 @@ Multi-label tag prediction from a Stack Overflow question title.
 | `tag_classifier.ipynb` | baseline TF-IDF + Logistic Regression → `model.joblib` |
 | `bert_tagger.ipynb` | BERT fine-tuning on Colab (GPU) → `bert_tagger_model/` |
 | `api/` | FastAPI service that serves either model |
+| `streamlit_app/` | Streamlit web UI calling the API |
 | `tests/` | API tests (run on `model.joblib`, no GPU needed) |
 
 ## 1. Train BERT with checkpoints (Colab)
@@ -43,13 +44,13 @@ uv run uvicorn api.main:app --reload      # serves ./bert_tagger_model by defaul
 To serve the lightweight baseline instead (no torch needed): `MODEL_PATH=model.joblib uv run uvicorn api.main:app`
 (PowerShell: `$env:MODEL_PATH="model.joblib"; uv run uvicorn api.main:app`).
 
-Interactive docs: http://127.0.0.1:8000/docs
+Interactive docs: http://127.0.0.1:8000/docs (the root http://127.0.0.1:8000 redirects there)
 
 | method | route | body | response |
 |---|---|---|---|
 | GET | `/health` | – | model type, number of tags, threshold |
-| POST | `/predict` | `{"title": "..."}` | `{"title": "...", "tags": {"python": 0.93, "json": 0.71}}` |
-| POST | `/predict/batch` | `{"titles": ["...", "..."]}` (max 256, `MAX_BATCH_SIZE`) | `{"predictions": [ {title, tags}, ... ]}` |
+| POST | `/predict` | `{"title": "...", "threshold": 0.3}` (threshold optional) | `{"title": "...", "tags": {"python": 0.93, "json": 0.71}}` |
+| POST | `/predict/batch` | `{"titles": ["...", "..."], "threshold": 0.3}` (max 256, `MAX_BATCH_SIZE`; threshold optional) | `{"predictions": [ {title, tags}, ... ]}` |
 
 ```bash
 curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
@@ -59,7 +60,24 @@ curl -X POST localhost:8000/predict/batch -H "Content-Type: application/json" \
      -d '{"titles": ["How do I parse JSON in Python?", "jQuery click event not firing"]}'
 ```
 
-## 4. Tests
+## 4. Web UI (Streamlit)
+
+A small front-end in `streamlit_app/` that calls the API over HTTP (it does not load the model itself).
+Start the API first (section 3), then in another terminal:
+
+```bash
+uv run streamlit run streamlit_app/app.py   # opens http://localhost:8501
+```
+
+- **Single title**: type a question title, see predicted tags with their probabilities.
+- **Batch**: paste titles (one per line) or upload a CSV and pick the title column; results table + CSV download.
+- The sidebar shows the API status and the served model, plus a **threshold slider** (health-bar style)
+  that overrides the model's tuned threshold for both pages; "Reset" goes back to the tuned value.
+
+The API address defaults to `http://127.0.0.1:8000`; override with `API_URL`
+(PowerShell: `$env:API_URL="http://host:port"`).
+
+## 5. Tests
 
 ```bash
 uv run pytest

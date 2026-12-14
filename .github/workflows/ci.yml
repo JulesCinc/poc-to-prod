@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2  # no floating major tag for this action
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (API + UI + dev, no notebooks)
+        run: uv sync --frozen --no-default-groups --group ui --group dev
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Tests
+        run: uv run pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build API image
+        run: docker build -f Dockerfile.api -t tagger-api .
+      - name: Build UI image
+        run: docker build -f Dockerfile.ui -t tagger-ui .
