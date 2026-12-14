@@ -1,8 +1,7 @@
+import client
 import pandas as pd
 import requests
 import streamlit as st
-
-import client
 import ui
 
 st.title("📋 Tag many questions")

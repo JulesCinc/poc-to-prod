@@ -44,6 +44,7 @@ app = FastAPI(title="Stack Overflow tagger", version="0.2.0", lifespan=lifespan)
 
 # ---------------------------------------------------------------- monitoring
 
+
 class Metrics:
     "In-memory request metrics per route: count, errors, latency (mean and p95 over the last 1000 calls)."
 
@@ -137,11 +138,12 @@ def run(titles: list[str], threshold, model, include_all) -> list[PredictRespons
     kept, every = predictor.predict_with_all(titles, threshold)
     return [
         PredictResponse(title=t, tags=k, all_tags=e if include_all else None, model=name)
-        for t, k, e in zip(titles, kept, every)
+        for t, k, e in zip(titles, kept, every, strict=True)
     ]
 
 
 # ---------------------------------------------------------------- routes
+
 
 @app.get("/", include_in_schema=False)
 def root():
@@ -158,7 +160,9 @@ def health():
         "model_type": name,
         "n_tags": len(default.tags),
         "threshold": default.threshold,
-        "models": [{"name": n, "n_tags": len(p.tags), "threshold": p.threshold, "tags": p.tags} for n, p in models.items()],
+        "models": [
+            {"name": n, "n_tags": len(p.tags), "threshold": p.threshold, "tags": p.tags} for n, p in models.items()
+        ],
     }
 
 

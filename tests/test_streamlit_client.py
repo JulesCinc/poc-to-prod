@@ -30,7 +30,8 @@ def test_predict(http):
 
 
 def test_predict_include_all_and_model(http):
-    res = client.predict("How do I parse JSON in Python?", model="tfidf-logreg", include_all=True, base_url=BASE, http=http)
+    title = "How do I parse JSON in Python?"
+    res = client.predict(title, model="tfidf-logreg", include_all=True, base_url=BASE, http=http)
     assert res["model"] == "tfidf-logreg"
     assert len(res["all_tags"]) == client.health(BASE, http=http)["n_tags"]
 

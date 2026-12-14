@@ -1,7 +1,6 @@
+import client
 import requests
 import streamlit as st
-
-import client
 import ui
 
 st.title("⚔️ Compare models")
@@ -35,7 +34,7 @@ if title:
     true = st.session_state.get("cmp_true")
     if true:
         st.caption(f"Real tags: {', '.join(true)}")
-    for col, name in zip(st.columns(len(names)), names):
+    for col, name in zip(st.columns(len(names)), names, strict=True):
         with col:
             st.subheader(name)
             try:

@@ -12,7 +12,8 @@ import requests
 
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
 API_MAX_BATCH = 256  # must not exceed the API's MAX_BATCH_SIZE
-TIMEOUT = 60
+# generous: a free Render instance can take ~1 min to wake up
+TIMEOUT = float(os.getenv("API_TIMEOUT", "120"))
 
 
 def _get(path: str, base_url: str, http) -> dict:

@@ -1,7 +1,6 @@
+import client
 import requests
 import streamlit as st
-
-import client
 import ui
 
 st.title("🔎 Tag a question")

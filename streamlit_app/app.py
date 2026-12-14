@@ -5,10 +5,9 @@ Run (API must be running, see README):  uv run streamlit run streamlit_app/app.p
 
 from pathlib import Path
 
+import client
 import requests
 import streamlit as st
-
-import client
 from ui import hp_color
 
 st.set_page_config(page_title="Stack Overflow tagger", page_icon="🏷️")
@@ -33,7 +32,9 @@ def threshold_widget(model_threshold: float) -> None:
     st.html(f"<style>:root {{ --hp-slider: {hp_color(value)}; }}</style>")
     with st.container(key="hp_box"):
         st.slider("Threshold", 0.0, 1.0, step=0.01, key="threshold", format="%.2f")
-        st.markdown('<div class="hp-ends"><span>◀ more tags</span><span>fewer tags ▶</span></div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="hp-ends"><span>◀ more tags</span><span>fewer tags ▶</span></div>', unsafe_allow_html=True
+        )
         st.button(
             f"Reset ({model_threshold:.2f})",
             key="hp_reset",

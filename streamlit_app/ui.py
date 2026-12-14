@@ -20,6 +20,7 @@ DATA_PATH = Path(os.getenv("DATA_PATH", Path(__file__).resolve().parent.parent /
 
 # ---------------------------------------------------------------- health bars
 
+
 def hp_color(value: float) -> str:
     "RPG health-bar colour: green when high, yellow in the middle, red when low."
     return "#38b838" if value > 0.5 else "#e8c020" if value > 0.2 else "#e03030"
@@ -32,10 +33,11 @@ def hp_bars(tags: dict[str, float], muted: bool = False, correct: set[str] | Non
     for tag, prob in tags.items():
         mark = "" if correct is None else (" ✓" if tag in correct else " ✗")
         color = "#a8a898" if muted else hp_color(prob)
+        fill = f"width:{prob * 100:.1f}%;background:{color}"
         rows.append(
             f'<div class="hp-row{" hp-muted" if muted else ""}">'
             f'<div class="hp-label"><span>{html.escape(tag)}{mark}</span><span>{prob:.0%}</span></div>'
-            f'<div class="hp-track"><div class="hp-fill" style="width:{prob * 100:.1f}%;background:{color}"></div></div>'
+            f'<div class="hp-track"><div class="hp-fill" style="{fill}"></div></div>'
             "</div>"
         )
     st.markdown("".join(rows), unsafe_allow_html=True)
@@ -53,6 +55,7 @@ def typewriter(text: str, delay: float = 0.015) -> None:
 
 
 # ---------------------------------------------------------------- dataset examples
+
 
 @st.cache_data
 def load_dataset(path: str = str(DATA_PATH)) -> pd.DataFrame | None:
@@ -81,6 +84,7 @@ def random_examples(n: int, seed: int | None = None) -> pd.DataFrame | None:
 
 # ---------------------------------------------------------------- evaluation
 
+
 def parse_tags(cell) -> list[str]:
     "'python, json' / 'python;json' / 'python|json' / 'python json' -> ['python', 'json']"
     if not isinstance(cell, str):
@@ -93,7 +97,7 @@ def evaluate(true: list[list[str]], pred: list[list[str]], known_tags: list[str]
     True tags the model cannot predict (not in `known_tags`) are ignored."""
     known = set(known_tags)
     tp = fp = fn = exact = 0
-    for t, p in zip(true, pred):
+    for t, p in zip(true, pred, strict=True):
         t, p = set(t) & known, set(p)
         tp += len(t & p)
         fp += len(p - t)
@@ -106,6 +110,7 @@ def evaluate(true: list[list[str]], pred: list[list[str]], known_tags: list[str]
 
 
 # ---------------------------------------------------------------- page helpers
+
 
 def require_api() -> dict:
     "Health info stored by app.py; stops the page with a message when the API is down."

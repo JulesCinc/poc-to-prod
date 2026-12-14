@@ -14,7 +14,12 @@ def test_hp_color():
 
 @pytest.mark.parametrize(
     "cell, expected",
-    [("python, json", ["python", "json"]), ("Python;JSON", ["python", "json"]), ("c# | .net", ["c#", ".net"]), (None, [])],
+    [
+        ("python, json", ["python", "json"]),
+        ("Python;JSON", ["python", "json"]),
+        ("c# | .net", ["c#", ".net"]),
+        (None, []),
+    ],
 )
 def test_parse_tags(cell, expected):
     assert ui.parse_tags(cell) == expected

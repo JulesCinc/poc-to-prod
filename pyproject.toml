@@ -1,20 +1,14 @@
 [project]
 name = "stackoverflow-tagger"
-version = "0.1.0"
+version = "0.2.0"
 description = "Multi-label tag classifier for Stack Overflow question titles"
 requires-python = ">=3.11"
+# runtime of the API (api/); the UI and notebooks have their own groups below
 dependencies = [
-    "pandas>=2.2",
-    "scikit-learn>=1.5",
-    "iterative-stratification>=0.1.9",
-    "matplotlib>=3.9",
-    "joblib>=1.4",
-    "jupyter>=1.1",
-    "nbconvert>=7.16",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
-    "streamlit>=1.68.0",
-    "requests>=2.34.2",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
 ]
 
 [project.optional-dependencies]
@@ -27,12 +21,36 @@ bert = [
 [tool.uv]
 package = false
 constraint-dependencies = ["fonttools<4.69"]
+# `uv sync` installs everything; Docker images pick only what they need
+default-groups = ["ui", "notebooks", "dev"]
 
 [dependency-groups]
-dev = [
-    "httpx>=0.28.1",
-    "pytest>=9.2.0",
+# Streamlit front-end (streamlit_app/)
+ui = [
+    "streamlit>=1.68.0",
+    "requests>=2.34.2",
+    "pandas>=2.2",
 ]
+# training notebooks
+notebooks = [
+    "pandas>=2.2",
+    "iterative-stratification>=0.1.9",
+    "matplotlib>=3.9",
+    "jupyter>=1.1",
+    "nbconvert>=7.16",
+]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+    "ruff>=0.9",
+]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

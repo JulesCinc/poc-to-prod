@@ -52,7 +52,7 @@ class Predictor:
         def to_dict(p: np.ndarray, idx) -> dict[str, float]:
             return dict(sorted(((self.tags[j], round(float(p[j]), 3)) for j in idx), key=lambda kv: -kv[1]))
 
-        kept = [to_dict(p, np.flatnonzero(row)) for p, row in zip(probs, preds)]
+        kept = [to_dict(p, np.flatnonzero(row)) for p, row in zip(probs, preds, strict=True)]
         every = [to_dict(p, range(len(self.tags))) for p in probs]
         return kept, every
 
