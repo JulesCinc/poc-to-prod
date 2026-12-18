@@ -3,26 +3,15 @@
 HTTP calls made by the app (requests.get / requests.post) are routed to the API app in memory.
 """
 
-import os
 from pathlib import Path
 
-os.environ["MODEL_PATH"] = "model.joblib"
+import pytest
+import requests
+from streamlit.testing.v1 import AppTest
 
-import pytest  # noqa: E402
-import requests  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from streamlit.testing.v1 import AppTest  # noqa: E402
+from streamlit_app import client
 
-from api.main import app  # noqa: E402
-from streamlit_app import client  # noqa: E402
-
-APP = str(Path(__file__).resolve().parent.parent / "streamlit_app" / "app.py")
-
-
-@pytest.fixture(scope="module")
-def api():
-    with TestClient(app) as c:
-        yield c
+APP = str(Path(__file__).resolve().parents[2] / "streamlit_app" / "app.py")
 
 
 @pytest.fixture

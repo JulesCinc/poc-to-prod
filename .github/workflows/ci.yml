@@ -1,36 +1,74 @@
 name: CI
 
+# lint -> unit -> integration -> system (Docker stack); each stage runs only if the previous one passed
+
 on:
   push:
   pull_request:
 
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - uses: astral-sh/setup-uv@v10.4.2  # no floating major tag for this action
         with:
           enable-cache: true
-
       - name: Install dependencies (API + UI + dev, no notebooks)
         run: uv sync --frozen --no-default-groups --group ui --group dev
-
-      - name: Lint
+      - name: Ruff
         run: |
           uv run ruff check .
           uv run ruff format --check .
 
-      - name: Tests
-        run: uv run pytest -q
-
-  docker:
+  unit:
+    name: unit tests
     runs-on: ubuntu-latest
-    needs: test
+    needs: lint
     steps:
       - uses: actions/checkout@v7
-      - name: Build API image
-        run: docker build -f Dockerfile.api -t tagger-api .
-      - name: Build UI image
-        run: docker build -f Dockerfile.ui -t tagger-ui .
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-default-groups --group ui --group dev
+      - name: Unit tests (pure logic, fake model)
+        run: uv run pytest tests/unit -v
+
+  integration:
+    name: integration tests
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-default-groups --group ui --group dev
+      - name: Integration tests (API + model.joblib, UI client + pages) with coverage
+        run: uv run pytest tests/unit tests/integration -v --cov --cov-report=term --cov-report=markdown:coverage.md
+      - name: Coverage summary
+        if: always()
+        run: |
+          echo "## Coverage (unit + integration)" >> "$GITHUB_STEP_SUMMARY"
+          cat coverage.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  system:
+    name: system tests (Docker stack)
+    runs-on: ubuntu-latest
+    needs: integration
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-default-groups --group ui --group dev  # requests
+      - name: Build and start the stack (the same images as on Render)
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: System tests (real HTTP against the containers)
+        run: uv run pytest tests/system -v
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop the stack
+        if: always()
+        run: docker compose down

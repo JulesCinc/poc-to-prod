@@ -42,6 +42,7 @@ notebooks = [
 dev = [
     "httpx2>=2.18.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.9",
 ]
 
@@ -54,8 +55,12 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]
+# `uv run pytest` = unit + integration; system tests need the running stack: `uv run pytest tests/system`
+testpaths = ["tests/unit", "tests/integration"]
 filterwarnings = [
     # the client passes timeout= (needed with requests); harmless with FastAPI's TestClient
     "ignore:You should not use the 'timeout' argument",
 ]
+
+[tool.coverage.run]
+source = ["api", "streamlit_app"]

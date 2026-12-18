@@ -6,3 +6,5 @@ __pycache__/
 bert_tagger_model/
 bert_tagger_checkpoints/
 *.zip
+coverage.md
+.coverage

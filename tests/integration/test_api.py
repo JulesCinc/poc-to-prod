@@ -1,22 +1,11 @@
-"""API tests, run against the lightweight TF-IDF model (model.joblib) so they need no GPU / torch.
+"""API routes, served by the real app with model.joblib loaded."""
 
-uv run pytest
-"""
-
-import os
-
-os.environ["MODEL_PATH"] = "model.joblib"
-
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-
-from api.main import app  # noqa: E402
+import pytest
 
 
-@pytest.fixture(scope="module")
-def client():
-    with TestClient(app) as c:  # `with` triggers the startup event (model loading)
-        yield c
+@pytest.fixture
+def client(api):
+    return api
 
 
 def test_root_redirects_to_docs(client):
