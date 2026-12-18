@@ -1,22 +1,15 @@
 """Streamlit client tests: the client talks to the real API app through FastAPI's TestClient."""
 
-import os
+import pytest
 
-os.environ["MODEL_PATH"] = "model.joblib"
-
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-
-from api.main import app  # noqa: E402
-from streamlit_app import client  # noqa: E402
+from streamlit_app import client
 
 BASE = "http://testserver"
 
 
-@pytest.fixture(scope="module")
-def http():
-    with TestClient(app) as c:
-        yield c
+@pytest.fixture
+def http(api):
+    return api
 
 
 def test_health(http):

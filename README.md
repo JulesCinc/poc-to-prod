@@ -13,6 +13,65 @@ Both run on Render's free plan: after ~15 min without traffic they go to sleep, 
 takes about a minute to wake them up (if the sidebar says "API unreachable", refresh the page).
 Each push to the deployed branch redeploys both services.
 
+## From POC to production
+
+```mermaid
+flowchart LR
+    subgraph POC["1 · POC (notebooks)"]
+        DATA[("stackoverflow_questions.csv<br/>4,000 titles + tags")]
+        NB1["tag_classifier.ipynb<br/>TF-IDF + LogReg<br/>tuned threshold"]
+        NB2["bert_tagger.ipynb<br/>BERT fine-tuning<br/>(Colab GPU, checkpoints)"]
+        DATA --> NB1
+        DATA --> NB2
+    end
+
+    subgraph SAVE["2 · Saved model"]
+        JOB["model.joblib<br/>pipeline + tags + threshold<br/>+ held-out metrics"]
+        BERT["bert_tagger_model/<br/>weights + tokenizer<br/>+ threshold.json<br/>(via Google Drive)"]
+    end
+
+    subgraph API["3 · API (FastAPI)"]
+        PRED["api/predictor.py<br/>same rule as the notebooks:<br/>p ≥ threshold, top-1 always kept"]
+        ROUTES["api/main.py<br/>/health · /predict<br/>/predict/batch · /metrics"]
+        PRED --> ROUTES
+    end
+
+    subgraph UI["4 · Frontend (Streamlit)"]
+        PAGES["single title · batch / CSV<br/>· stats · threshold slider"]
+    end
+
+    subgraph RESULT["5 · Result"]
+        OUT["predicted tags + probabilities<br/>precision / recall / F1 on a sample<br/>live on Render (Docker images)"]
+    end
+
+    NB1 --> JOB
+    NB2 --> BERT
+    JOB --> PRED
+    BERT -.optional.-> PRED
+    ROUTES -- "HTTP / JSON" --> PAGES
+    PAGES --> OUT
+    USER(["user"]) --> PAGES
+```
+
+| step | what we did | where |
+|---|---|---|
+| **1. POC** | explored the data, kept tags seen on ≥ 10 questions, iterative-stratified train/test split, tuned the model and its decision threshold; BERT as a stronger alternative | `tag_classifier.ipynb`, `bert_tagger.ipynb` |
+| **2. Save the model** | one self-contained artifact per model: the pipeline, tag names, tuned threshold and test metrics travel together | `model.joblib`, `bert_tagger_model/` |
+| **3. API** | load the model once at startup, apply the notebook's prediction rule, validate inputs, expose single / batch / health / metrics routes | `api/` |
+| **4. Frontend** | Streamlit pages that only talk to the API over HTTP (no model in the UI image) | `streamlit_app/` |
+| **5. Result** | tags with probabilities for a title or a whole CSV, scored against true tags; both services in Docker, deployed on Render | live demo above |
+
+Every push goes through CI before it is trusted:
+
+```mermaid
+flowchart LR
+    PUSH(["git push / PR"]) --> LINT["lint<br/>ruff"]
+    LINT --> UNIT["unit tests<br/>pure logic, fake model"]
+    UNIT --> INT["integration tests<br/>API + model.joblib,<br/>UI client + pages,<br/>model quality gate"]
+    INT --> SYS["system tests<br/>docker compose up,<br/>real HTTP to both containers"]
+    SYS --> OK(["✅ ready to deploy"])
+```
+
 | file | role |
 |---|---|
 | `stackoverflow_questions.csv` | training data: `question;tag1;…;tag5` (4,000 questions) |
@@ -20,7 +79,8 @@ Each push to the deployed branch redeploys both services.
 | `bert_tagger.ipynb` | BERT fine-tuning on Colab (GPU) → `bert_tagger_model/` |
 | `api/` | FastAPI service that serves either model |
 | `streamlit_app/` | Streamlit web UI calling the API |
-| `tests/` | API tests (run on `model.joblib`, no GPU needed) |
+| `tests/` | unit, integration and system tests (run on `model.joblib`, no GPU needed) |
+| `.github/workflows/ci.yml` | CI: lint → unit → integration → system |
 
 ## 1. Train the baseline (TF-IDF + Logistic Regression)
 
@@ -113,6 +173,23 @@ the UI service needs `API_URL` set to the API's URL.
 
 ## 6. Tests
 
+Three levels, each a folder under `tests/` and a CI job (`.github/workflows/ci.yml`):
+
+| level | folder | what it checks | needs |
+|---|---|---|---|
+| **Unit** | `tests/unit/` | prediction rule with a fake model (threshold, top-1 always kept, ordering, batch = single), UI helpers (CSV parsing, scoring) | nothing |
+| **Integration** | `tests/integration/` | the real API with `model.joblib` (all routes, validation, metrics), the Streamlit client and pages against it (`AppTest`), and a **model quality gate** (held-out micro-F1 ≥ 0.43, live re-score ≥ 0.77) so a bad retrain fails CI | `model.joblib` |
+| **System** | `tests/system/` | the Docker stack as deployed: real HTTP to the API and UI containers, and the UI container reaching the API through its `API_URL` | running stack |
+
 ```bash
-uv run pytest
+uv run pytest                          # unit + integration
+uv run pytest tests/unit               # one level only
+uv run pytest --cov --cov-report=term  # with coverage
+
+docker compose up --build -d           # system tests need the stack running
+uv run pytest tests/system
+docker compose down
 ```
+
+`API_URL` / `UI_URL` point the system tests at another deployment, e.g. the Render URLs
+(add `SKIP_COMPOSE_CHECKS=1`, since that check runs `docker compose exec`).
